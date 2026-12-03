@@ -86,6 +86,16 @@ body {
   color: var(--color-charcoal);
 }
 
+/* ─── Scrollbar Hide ────────────────────────────────────────────────────────── */
+/* Used by the category row horizontal scroll on mobile */
+.scrollbar-hide {
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* IE / Edge */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;                /* Chrome / Safari */
+}
+
 /* ─── Skeleton Shimmer ──────────────────────────────────────────────────────── */
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
