@@ -42,7 +42,7 @@ export function ProductCard({
       {/* Image container */}
       <Link
         href={`/products/${slug.current}`}
-        className="relative block overflow-hidden bg-[#F5F0E8]"
+        className="relative block overflow-hidden bg-[#F5F0E8] ring-1 ring-transparent group-hover:ring-[#B8975A]/50 transition-all duration-300"
         aria-label={title}
       >
         <div className="relative aspect-square">
