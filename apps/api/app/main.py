@@ -4,6 +4,15 @@ from contextlib import asynccontextmanager
 
 from app.database import create_db_and_tables
 from app.config import settings
+
+# Import all models BEFORE create_all() so SQLModel.metadata knows about every
+# table. Without these imports the metadata is empty and create_all() is a no-op.
+import app.models.user        # noqa: F401
+import app.models.order       # noqa: F401
+import app.models.cart        # noqa: F401
+import app.models.wishlist    # noqa: F401
+import app.models.newsletter  # noqa: F401
+
 from app.routers import health, cart, checkout, webhooks, orders, newsletter, wishlist, auth, admin
 
 
