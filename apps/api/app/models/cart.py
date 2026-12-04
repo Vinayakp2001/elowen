@@ -9,7 +9,8 @@ class Cart(SQLModel, table=True):
     __tablename__: str = "carts"
 
     id: Optional[uuid.UUID] = Field(default_factory=uuid.uuid4, primary_key=True)
-    user_id: Optional[uuid.UUID] = Field(default=None, foreign_key="users.id")
+    # No DB-level FK — users table is owned by Payload/Next.js, not this schema.
+    user_id: Optional[uuid.UUID] = Field(default=None)
     session_id: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
