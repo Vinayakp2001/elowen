@@ -294,46 +294,60 @@ export default function CheckoutClient() {
               </div>
             </div>
 
-            {/* Payment method chooser — shown only when every item allows COD */}
-            {codEligible && (
-              <div>
-                <h2 className="font-serif text-lg text-[#2C2C2C] mb-4">Payment Method</h2>
-                <div className="flex flex-col gap-3">
-                  <label className="flex items-center gap-3 border border-[#E8D9C0] p-4 cursor-pointer hover:border-[#B8975A] transition-colors duration-200">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="online"
-                      checked={paymentMethod === "online"}
-                      onChange={() => setPaymentMethod("online")}
-                      className="accent-[#B8975A]"
-                    />
-                    <span className="font-sans text-[0.85rem] text-[#2C2C2C]">
-                      Pay Online
-                      <span className="block font-sans text-[0.7rem] text-[#8C7B6B]">
-                        UPI, cards, netbanking &amp; wallets via PhonePe
-                      </span>
+            {/* Payment method chooser — always shown, COD greyed out when ineligible */}
+            <div>
+              <h2 className="font-serif text-lg text-[#2C2C2C] mb-4">Payment Method</h2>
+              <div className="flex flex-col gap-3">
+                {/* Online — always available */}
+                <label className="flex items-center gap-3 border border-[#E8D9C0] p-4 cursor-pointer hover:border-[#B8975A] transition-colors duration-200">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="online"
+                    checked={paymentMethod === "online"}
+                    onChange={() => setPaymentMethod("online")}
+                    className="accent-[#B8975A]"
+                  />
+                  <span className="font-sans text-[0.85rem] text-[#2C2C2C]">
+                    Pay Online
+                    <span className="block font-sans text-[0.7rem] text-[#8C7B6B]">
+                      UPI, cards, netbanking &amp; wallets via PhonePe
                     </span>
-                  </label>
-                  <label className="flex items-center gap-3 border border-[#E8D9C0] p-4 cursor-pointer hover:border-[#B8975A] transition-colors duration-200">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cod"
-                      checked={paymentMethod === "cod"}
-                      onChange={() => setPaymentMethod("cod")}
-                      className="accent-[#B8975A]"
-                    />
-                    <span className="font-sans text-[0.85rem] text-[#2C2C2C]">
-                      Cash on Delivery
+                  </span>
+                </label>
+
+                {/* COD — shown always, disabled when ineligible */}
+                <label
+                  className={`flex items-center gap-3 border p-4 transition-colors duration-200 ${
+                    codEligible
+                      ? "border-[#E8D9C0] cursor-pointer hover:border-[#B8975A]"
+                      : "border-[#E8D9C0] cursor-not-allowed opacity-50"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={() => codEligible && setPaymentMethod("cod")}
+                    disabled={!codEligible}
+                    className="accent-[#B8975A]"
+                  />
+                  <span className="font-sans text-[0.85rem] text-[#2C2C2C]">
+                    Cash on Delivery
+                    {codEligible ? (
                       <span className="block font-sans text-[0.7rem] text-[#8C7B6B]">
                         Pay {formatPrice(cartTotal)} when your order arrives
                       </span>
-                    </span>
-                  </label>
-                </div>
+                    ) : (
+                      <span className="block font-sans text-[0.7rem] text-[#8C7B6B]">
+                        Not available for one or more items in your cart
+                      </span>
+                    )}
+                  </span>
+                </label>
               </div>
-            )}
+            </div>
 
             {errors.form && (
               <p className="font-sans text-[0.75rem] text-red-500">{errors.form}</p>
