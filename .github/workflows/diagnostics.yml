@@ -14,10 +14,26 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts || true
 
-      - name: Run pre-checks on VPS
+      - name: Probe Shiprocket from VPS
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}"
-          echo "=== FRESH ORDER ==="
-          $SSH "docker exec elowen-postgres-1 psql -U elowen -d elowen -c \"SELECT id, status, payment_method, shiprocket_order_id, shiprocket_shipment_id, awb_code FROM orders ORDER BY created_at DESC LIMIT 2;\""
-          echo "=== API LOGS (full, recent) ==="
-          $SSH "docker logs elowen-api-1 --since 30m 2>&1 | tail -150"
+          $SSH 'bash -s' <<'EOF'
+          cd /opt/elowen
+          EMAIL=$(grep "^SHIPROCKET_EMAIL=" .env | cut -d= -f2-)
+          PASS=$(grep "^SHIPROCKET_PASSWORD=" .env | cut -d= -f2-)
+          echo "email=$EMAIL (pass length: ${#PASS})"
+          TOKEN=$(curl -s -X POST https://apiv2.shiprocket.in/v1/external/auth/login -H "Content-Type: application/json" -d "{\"email\":\"$EMAIL\",\"password\":\"$PASS\"}" | python3 -c "import sys,json;print(json.load(sys.stdin).get('token',''))")
+          echo "token_len=${#TOKEN}"
+          echo "=== SHIPMENT 1779722599 ==="
+          curl -s "https://apiv2.shiprocket.in/v1/external/shipments/1779722599" -H "Authorization: Bearer $TOKEN" | head -c 2000
+          echo
+          echo "=== ORDER 1784099959 ==="
+          curl -s "https://apiv2.shiprocket.in/v1/external/orders/show/1784099959" -H "Authorization: Bearer $TOKEN" | head -c 2000
+          echo
+          echo "=== SERVICEABILITY 302001 COD ==="
+          curl -s "https://apiv2.shiprocket.in/v1/external/courier/serviceability/?pickup_postcode=302001&delivery_postcode=302001&cod=1&weight=0.5" -H "Authorization: Bearer $TOKEN" | head -c 2000
+          echo
+          echo "=== MANUAL AWB ASSIGN ==="
+          curl -s -X POST "https://apiv2.shiprocket.in/v1/external/courier/assign/awb" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"shipment_id":"1779722599"}' | head -c 2000
+          echo
+          EOF
