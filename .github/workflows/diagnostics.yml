@@ -17,13 +17,7 @@ jobs:
       - name: Run pre-checks on VPS
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}"
-          echo "=== TABLES ==="
-          $SSH "docker exec elowen-postgres-1 psql -U elowen -d elowen -c '\dt'"
-          echo "=== ORDERS COLUMNS ==="
-          $SSH "docker exec elowen-postgres-1 psql -U elowen -d elowen -c '\d orders'"
-          echo "=== RECENT ORDERS ==="
-          $SSH "docker exec elowen-postgres-1 psql -U elowen -d elowen -c \"SELECT id, status, payment_method, shiprocket_order_id, shiprocket_shipment_id, awb_code, shipment_status FROM orders ORDER BY created_at DESC LIMIT 8;\""
-          echo "=== API LOGS (shiprocket/awb) ==="
-          $SSH "docker logs elowen-api-1 --since 4h 2>&1 | grep -iE 'shiprocket|awb|error|traceback' | tail -60"
-          echo "=== CONTAINERS ==="
-          $SSH "cd /opt/elowen && docker compose ps"
+          echo "=== FRESH ORDER ==="
+          $SSH "docker exec elowen-postgres-1 psql -U elowen -d elowen -c \"SELECT id, status, payment_method, shiprocket_order_id, shiprocket_shipment_id, awb_code FROM orders ORDER BY created_at DESC LIMIT 2;\""
+          echo "=== API LOGS (full, recent) ==="
+          $SSH "docker logs elowen-api-1 --since 30m 2>&1 | tail -150"
