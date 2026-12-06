@@ -199,6 +199,14 @@ async def _post_order_tasks(order_id: uuid.UUID, cod: bool = False):
             awb_data = awb_response.get("response", {}).get("data", {})
             awb_code = awb_data.get("awb_code") or None
             courier_name = awb_data.get("courier_name") or None
+            if not awb_code:
+                logger.error(
+                    "[Shiprocket] AWB not assigned for order %s shipment %s: status=%s error=%s",
+                    order_id,
+                    shipment_id,
+                    awb_response.get("awb_assign_status"),
+                    awb_data.get("awb_assign_error") or awb_response.get("message"),
+                )
         except Exception as e:
             logger.error("[Shiprocket] assign_awb failed for order %s shipment %s: %s", order_id, shipment_id, str(e))
 
