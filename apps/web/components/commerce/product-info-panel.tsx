@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { ProductOptions } from "@/components/commerce/product-options"
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button"
 import { WishlistToggle } from "@/components/commerce/wishlist-toggle"
@@ -26,35 +25,17 @@ interface Product {
 
 interface ProductInfoPanelProps {
   product: Product
-  /** Called when the active image index should change (driven by option selection) */
-  onImageIndexChange?: (index: number) => void
+  /** Controlled — owned by ProductView so StickyCartBar shares the same state */
+  selectedOptions: Record<string, string>
+  onOptionChange: (name: string, value: string) => void
 }
 
-export function ProductInfoPanel({ product, onImageIndexChange }: ProductInfoPanelProps) {
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
-
+export function ProductInfoPanel({ product, selectedOptions, onOptionChange }: ProductInfoPanelProps) {
   const variantKey = Object.entries(selectedOptions)
     .map(([, v]) => v.toLowerCase().replace(/\s+/g, "-"))
     .join("-")
 
-  // Names of all option groups (used to enforce mandatory selection)
   const optionNames = (product.options ?? []).map((o) => o.name)
-
-  function handleOptionChange(name: string, value: string) {
-    const updated = { ...selectedOptions, [name]: value }
-    setSelectedOptions(updated)
-
-    // Drive gallery image: find which option group this is (by position),
-    // then find which index that value sits at within that group's values array.
-    // We use the first option group's value index to pick the image.
-    const firstOption = product.options?.[0]
-    if (firstOption && name === firstOption.name) {
-      const idx = firstOption.values.indexOf(value)
-      if (idx !== -1 && onImageIndexChange) {
-        onImageIndexChange(idx)
-      }
-    }
-  }
 
   const accordionItems = [
     ...(product.description
@@ -107,7 +88,7 @@ export function ProductInfoPanel({ product, onImageIndexChange }: ProductInfoPan
         <ProductOptions
           options={product.options}
           selected={selectedOptions}
-          onChange={handleOptionChange}
+          onChange={onOptionChange}
         />
       )}
 

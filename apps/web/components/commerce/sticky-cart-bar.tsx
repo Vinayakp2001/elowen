@@ -9,14 +9,34 @@ interface StickyCartBarProps {
   inStock: boolean
   productTitle: string
   price: number
+  requiredOptions?: string[]
+  selectedOptions?: Record<string, string>
 }
 
-export function StickyCartBar({ item, inStock, productTitle, price }: StickyCartBarProps) {
+export function StickyCartBar({
+  item,
+  inStock,
+  productTitle,
+  price,
+  requiredOptions = [],
+  selectedOptions = {},
+}: StickyCartBarProps) {
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { addItem, openCart } = useCartStore()
+
+  const missingOption = requiredOptions.find((name) => !selectedOptions[name])
 
   async function handleAdd() {
     if (!inStock || loading) return
+
+    if (missingOption) {
+      setError(`Select a ${missingOption} first`)
+      // Clear the message after 2.5 seconds
+      setTimeout(() => setError(null), 2500)
+      return
+    }
+
     setLoading(true)
     try {
       addItem(item)
@@ -30,7 +50,11 @@ export function StickyCartBar({ item, inStock, productTitle, price }: StickyCart
     <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDFAF5] border-t border-[#E8D9C0] px-4 py-3 flex items-center gap-3">
       <div className="flex-1 min-w-0">
         <p className="font-sans text-[0.7rem] text-[#2C2C2C] truncate">{productTitle}</p>
-        <p className="font-sans text-[0.75rem] text-[#8C7B6B]">{formatPrice(price)}</p>
+        {error ? (
+          <p className="font-sans text-[0.68rem] text-[#B85A5A]">{error}</p>
+        ) : (
+          <p className="font-sans text-[0.75rem] text-[#8C7B6B]">{formatPrice(price)}</p>
+        )}
       </div>
       <button
         onClick={handleAdd}

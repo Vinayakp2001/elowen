@@ -4,7 +4,6 @@ import { getProductBySlug } from "@/lib/payload/queries"
 import { absoluteUrl, defaultOgImage, productDescription } from "@/lib/seo"
 import { ProductView } from "@/components/commerce/product-view"
 import { RelatedProducts } from "@/components/commerce/related-products"
-import { StickyCartBar } from "@/components/commerce/sticky-cart-bar"
 
 export const revalidate = 60
 
@@ -134,20 +133,6 @@ export default async function ProductPage({ params }: Props) {
           <RelatedProducts products={product.related} />
         )}
       </div>
-
-      <StickyCartBar
-        item={{
-          sku,
-          variantKey: "",
-          productTitle: title,
-          image: images[0]?.url ?? "",
-          quantity: 1,
-          unitPrice: price,
-        }}
-        inStock={inStock}
-        productTitle={title}
-        price={price}
-      />
     </>
   )
 }
