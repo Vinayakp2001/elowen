@@ -2,6 +2,7 @@ import * as migration_20260812_101916 from './20260812_101916';
 import * as migration_20261029_095603_policies_sections from './20261029_095603_policies_sections';
 import * as migration_20261029_111316_add_products_cod_available from './20261029_111316_add_products_cod_available';
 import * as migration_20261230_112343 from './20261230_112343';
+import * as migration_20261230_113633 from './20261230_113633';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261230_112343.up,
     down: migration_20261230_112343.down,
-    name: '20261230_112343'
+    name: '20261230_112343',
+  },
+  {
+    up: migration_20261230_113633.up,
+    down: migration_20261230_113633.down,
+    name: '20261230_113633'
   },
 ];

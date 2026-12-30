@@ -18,6 +18,7 @@ interface Product {
   maxQuantity?: number
   materials?: string[]
   options?: Array<{ name: string; values: string[] }>
+  variantImages?: Array<{ optionValue: string; images: Array<{ url: string; alt?: string }> }>
   description?: Record<string, unknown>
   craftsmanship?: Record<string, unknown>
   images: Array<{ url: string; alt?: string }>

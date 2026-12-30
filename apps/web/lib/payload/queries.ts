@@ -185,6 +185,18 @@ export async function getProductBySlug(slug: string) {
             values: ((o.values as any[]) ?? []).map((v: any) => v.value as string),
           }))
         : [],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      variantImages: doc.variantImages
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? (doc.variantImages as any[]).map((v: any) => ({
+            optionValue: v.optionValue as string,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            images: ((v.images as any[]) ?? [])
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              .map((img: any) => ({ url: getImageUrl(img), alt: img?.alt ?? undefined }))
+              .filter((img) => !!img.url),
+          }))
+        : [],
       // Lexical JSON — passed to <RichText> component
       description: doc.description,
       craftsmanship: doc.craftsmanship,

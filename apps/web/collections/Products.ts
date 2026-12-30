@@ -66,6 +66,34 @@ export const Products: CollectionConfig = {
       type: "upload",
       relationTo: "media",
       hasMany: true,
+      admin: {
+        description: "Default product images shown before any option is selected.",
+      },
+    },
+    {
+      name: "variantImages",
+      type: "array",
+      label: "Images by Variant",
+      admin: {
+        description: "Upload a full set of images for each colour or variant. The option value must match exactly what you typed in Options (e.g. Gold, Silver).",
+      },
+      fields: [
+        {
+          name: "optionValue",
+          type: "text",
+          required: true,
+          admin: {
+            description: "Must match the option value exactly, e.g. Gold",
+          },
+        },
+        {
+          name: "images",
+          type: "upload",
+          relationTo: "media",
+          hasMany: true,
+          required: true,
+        },
+      ],
     },
     {
       name: "category",

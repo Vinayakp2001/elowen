@@ -125,7 +125,7 @@ export default async function ProductPage({ params }: Props) {
           <ProductView
             images={images}
             title={title}
-            product={{ ...product, _id: product._id ?? "", title, sku, price, inStock, images }}
+            product={{ ...product, _id: product._id ?? "", title, sku, price, inStock, images, variantImages: product.variantImages ?? [] }}
           />
         </div>
 
