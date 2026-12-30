@@ -2,10 +2,9 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getProductBySlug } from "@/lib/payload/queries"
 import { absoluteUrl, defaultOgImage, productDescription } from "@/lib/seo"
-import { ProductGallery } from "@/components/commerce/product-gallery"
+import { ProductView } from "@/components/commerce/product-view"
 import { RelatedProducts } from "@/components/commerce/related-products"
 import { StickyCartBar } from "@/components/commerce/sticky-cart-bar"
-import { ProductInfoPanel } from "@/components/commerce/product-info-panel"
 
 export const revalidate = 60
 
@@ -124,12 +123,11 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="pt-16 pb-24 md:pb-20">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-6 md:py-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 md:items-start">
-            <ProductGallery images={images} title={title} />
-            <div className="md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:overflow-y-auto md:pr-2">
-              <ProductInfoPanel product={{ ...product, _id: product._id ?? "", title, sku, price, inStock, images }} />
-            </div>
-          </div>
+          <ProductView
+            images={images}
+            title={title}
+            product={{ ...product, _id: product._id ?? "", title, sku, price, inStock, images }}
+          />
         </div>
 
         {product.related?.length > 0 && (

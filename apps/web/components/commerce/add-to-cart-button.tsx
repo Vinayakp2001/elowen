@@ -7,21 +7,40 @@ import { cn } from "@/lib/utils"
 interface AddToCartButtonProps {
   item: CartItem
   inStock: boolean
+  /** Names of option groups that must be selected before adding (e.g. ["Color", "Size"]) */
+  requiredOptions?: string[]
+  /** Currently selected option names */
+  selectedOptions?: Record<string, string>
   className?: string
 }
 
-export function AddToCartButton({ item, inStock, className }: AddToCartButtonProps) {
+export function AddToCartButton({
+  item,
+  inStock,
+  requiredOptions = [],
+  selectedOptions = {},
+  className,
+}: AddToCartButtonProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { addItem, openCart } = useCartStore()
 
+  // Find the first option that hasn't been selected yet
+  const missingOption = requiredOptions.find((name) => !selectedOptions[name])
+  const hasUnselectedOption = !!missingOption
+
   async function handleAddToCart() {
     if (!inStock || loading) return
+
+    if (hasUnselectedOption) {
+      setError(`Please select a ${missingOption} before adding to cart.`)
+      return
+    }
+
     setLoading(true)
     setError(null)
 
     try {
-      // Validate stock with FastAPI
       const apiUrl = process.env.NEXT_PUBLIC_API_URL
       if (apiUrl) {
         const res = await fetch(`${apiUrl}/cart/validate`, {
@@ -51,7 +70,7 @@ export function AddToCartButton({ item, inStock, className }: AddToCartButtonPro
       addItem(item)
       openCart()
     } catch {
-      // If API is unavailable, add to cart optimistically
+      // If API is unavailable, add optimistically
       addItem(item)
       openCart()
     } finally {
@@ -86,7 +105,7 @@ export function AddToCartButton({ item, inStock, className }: AddToCartButtonPro
         {loading ? "Adding..." : "Add to Cart"}
       </button>
       {error && (
-        <p className="font-sans text-[0.7rem] text-red-500 text-center">{error}</p>
+        <p className="font-sans text-[0.7rem] text-[#B85A5A] text-center">{error}</p>
       )}
     </div>
   )

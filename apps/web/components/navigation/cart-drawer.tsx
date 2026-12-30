@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { X, Minus, Plus, ShoppingBag } from "lucide-react"
-import { useCartStore } from "@/lib/store/cart"
+import { useCartStore, CART_MAX_QTY } from "@/lib/store/cart"
 import { cn, formatPrice } from "@/lib/utils"
 
 export function CartDrawer() {
@@ -121,8 +121,9 @@ export function CartDrawer() {
                         onClick={() =>
                           updateQuantity(item.sku, item.variantKey, item.quantity + 1)
                         }
+                        disabled={item.quantity >= CART_MAX_QTY}
                         aria-label="Increase quantity"
-                        className="p-2.5 -m-2.5 text-[#8C7B6B] hover:text-[#2C2C2C] transition-colors duration-200"
+                        className="p-2.5 -m-2.5 text-[#8C7B6B] hover:text-[#2C2C2C] transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <Plus className="w-3 h-3" strokeWidth={1.5} />
                       </button>

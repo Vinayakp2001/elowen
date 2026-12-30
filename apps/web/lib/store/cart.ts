@@ -1,6 +1,8 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
+export const CART_MAX_QTY = 10
+
 export interface CartItem {
   sku: string
   variantKey: string
@@ -28,25 +30,29 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       items: [],
       isOpen: false,
-
       addItem: (item) => {
         set((state) => {
           const existing = state.items.find(
             (i) => i.sku === item.sku && i.variantKey === item.variantKey
           )
           if (existing) {
+            const newQty = Math.min(existing.quantity + item.quantity, CART_MAX_QTY)
             return {
               items: state.items.map((i) =>
                 i.sku === item.sku && i.variantKey === item.variantKey
-                  ? { ...i, quantity: i.quantity + item.quantity }
+                  ? { ...i, quantity: newQty }
                   : i
               ),
             }
           }
-          return { items: [...state.items, item] }
+          return {
+            items: [
+              ...state.items,
+              { ...item, quantity: Math.min(item.quantity, CART_MAX_QTY) },
+            ],
+          }
         })
       },
-
       removeItem: (sku, variantKey) => {
         set((state) => ({
           items: state.items.filter(
@@ -54,7 +60,6 @@ export const useCartStore = create<CartStore>()(
           ),
         }))
       },
-
       updateQuantity: (sku, variantKey, quantity) => {
         if (quantity <= 0) {
           get().removeItem(sku, variantKey)
@@ -63,19 +68,16 @@ export const useCartStore = create<CartStore>()(
         set((state) => ({
           items: state.items.map((i) =>
             i.sku === sku && i.variantKey === variantKey
-              ? { ...i, quantity }
+              ? { ...i, quantity: Math.min(quantity, CART_MAX_QTY) }
               : i
           ),
         }))
       },
-
       clearCart: () => set({ items: [] }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
-
       subtotal: () =>
         get().items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0),
-
       itemCount: () =>
         get().items.reduce((sum, i) => sum + i.quantity, 0),
     }),

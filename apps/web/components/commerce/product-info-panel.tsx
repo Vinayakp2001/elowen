@@ -18,19 +18,43 @@ interface Product {
   isNew?: boolean
   materials?: string[]
   options?: Array<{ name: string; values: string[] }>
-  // Lexical JSON from Payload
   description?: Record<string, unknown>
   craftsmanship?: Record<string, unknown>
   images: Array<{ url: string; alt?: string }>
   category?: { title: string }
 }
 
-export function ProductInfoPanel({ product }: { product: Product }) {
+interface ProductInfoPanelProps {
+  product: Product
+  /** Called when the active image index should change (driven by option selection) */
+  onImageIndexChange?: (index: number) => void
+}
+
+export function ProductInfoPanel({ product, onImageIndexChange }: ProductInfoPanelProps) {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
 
   const variantKey = Object.entries(selectedOptions)
     .map(([, v]) => v.toLowerCase().replace(/\s+/g, "-"))
     .join("-")
+
+  // Names of all option groups (used to enforce mandatory selection)
+  const optionNames = (product.options ?? []).map((o) => o.name)
+
+  function handleOptionChange(name: string, value: string) {
+    const updated = { ...selectedOptions, [name]: value }
+    setSelectedOptions(updated)
+
+    // Drive gallery image: find which option group this is (by position),
+    // then find which index that value sits at within that group's values array.
+    // We use the first option group's value index to pick the image.
+    const firstOption = product.options?.[0]
+    if (firstOption && name === firstOption.name) {
+      const idx = firstOption.values.indexOf(value)
+      if (idx !== -1 && onImageIndexChange) {
+        onImageIndexChange(idx)
+      }
+    }
+  }
 
   const accordionItems = [
     ...(product.description
@@ -83,9 +107,7 @@ export function ProductInfoPanel({ product }: { product: Product }) {
         <ProductOptions
           options={product.options}
           selected={selectedOptions}
-          onChange={(name, value) =>
-            setSelectedOptions((prev) => ({ ...prev, [name]: value }))
-          }
+          onChange={handleOptionChange}
         />
       )}
 
@@ -100,6 +122,8 @@ export function ProductInfoPanel({ product }: { product: Product }) {
           unitPrice: product.price,
         }}
         inStock={product.inStock}
+        requiredOptions={optionNames}
+        selectedOptions={selectedOptions}
       />
 
       {/* Wishlist */}
