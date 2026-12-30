@@ -16,6 +16,7 @@ interface ProductViewProps {
     compareAtPrice?: number
     inStock: boolean
     isNew?: boolean
+    maxQuantity?: number
     materials?: string[]
     options?: Array<{ name: string; values: string[] }>
     description?: Record<string, unknown>
@@ -73,6 +74,7 @@ export function ProductView({ images, title, product }: ProductViewProps) {
           image: images[0]?.url ?? "",
           quantity: 1,
           unitPrice: product.price,
+          maxQuantity: product.maxQuantity,
         }}
         inStock={product.inStock}
         productTitle={title}

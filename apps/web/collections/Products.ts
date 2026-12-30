@@ -134,6 +134,13 @@ export const Products: CollectionConfig = {
       defaultValue: true,
     },
     {
+      name: "maxQuantity",
+      type: "number",
+      admin: {
+        description: "Maximum units a customer can add to cart. Leave blank to use the site default (10).",
+      },
+    },
+    {
       name: "codAvailable",
       type: "checkbox",
       defaultValue: false,

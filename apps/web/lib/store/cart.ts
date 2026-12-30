@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
+/** Site-wide fallback — used when a product has no maxQuantity set in CMS */
 export const CART_MAX_QTY = 10
 
 export interface CartItem {
@@ -10,6 +11,8 @@ export interface CartItem {
   image: string
   quantity: number
   unitPrice: number
+  /** Per-product limit from CMS. Falls back to CART_MAX_QTY when undefined. */
+  maxQuantity?: number
 }
 
 interface CartStore {
@@ -25,6 +28,10 @@ interface CartStore {
   itemCount: () => number
 }
 
+function getMax(item: CartItem): number {
+  return item.maxQuantity ?? CART_MAX_QTY
+}
+
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
@@ -32,15 +39,15 @@ export const useCartStore = create<CartStore>()(
       isOpen: false,
       addItem: (item) => {
         set((state) => {
+          const max = getMax(item)
           const existing = state.items.find(
             (i) => i.sku === item.sku && i.variantKey === item.variantKey
           )
           if (existing) {
-            const newQty = Math.min(existing.quantity + item.quantity, CART_MAX_QTY)
             return {
               items: state.items.map((i) =>
                 i.sku === item.sku && i.variantKey === item.variantKey
-                  ? { ...i, quantity: newQty }
+                  ? { ...i, quantity: Math.min(i.quantity + item.quantity, max) }
                   : i
               ),
             }
@@ -48,7 +55,7 @@ export const useCartStore = create<CartStore>()(
           return {
             items: [
               ...state.items,
-              { ...item, quantity: Math.min(item.quantity, CART_MAX_QTY) },
+              { ...item, quantity: Math.min(item.quantity, max) },
             ],
           }
         })
@@ -66,11 +73,12 @@ export const useCartStore = create<CartStore>()(
           return
         }
         set((state) => ({
-          items: state.items.map((i) =>
-            i.sku === sku && i.variantKey === variantKey
-              ? { ...i, quantity: Math.min(quantity, CART_MAX_QTY) }
-              : i
-          ),
+          items: state.items.map((i) => {
+            if (i.sku === sku && i.variantKey === variantKey) {
+              return { ...i, quantity: Math.min(quantity, getMax(i)) }
+            }
+            return i
+          }),
         }))
       },
       clearCart: () => set({ items: [] }),
