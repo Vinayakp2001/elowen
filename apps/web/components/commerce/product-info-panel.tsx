@@ -27,12 +27,13 @@ interface Product {
 
 interface ProductInfoPanelProps {
   product: Product
-  /** Controlled — owned by ProductView so StickyCartBar shares the same state */
   selectedOptions: Record<string, string>
   onOptionChange: (name: string, value: string) => void
+  /** Resolved max qty: variant-level if set, else product-level, else undefined (store uses site default) */
+  resolvedMaxQty?: number
 }
 
-export function ProductInfoPanel({ product, selectedOptions, onOptionChange }: ProductInfoPanelProps) {
+export function ProductInfoPanel({ product, selectedOptions, onOptionChange, resolvedMaxQty }: ProductInfoPanelProps) {
   const variantKey = Object.entries(selectedOptions)
     .map(([, v]) => v.toLowerCase().replace(/\s+/g, "-"))
     .join("-")
@@ -103,7 +104,7 @@ export function ProductInfoPanel({ product, selectedOptions, onOptionChange }: P
           image: product.images?.[0]?.url ?? "",
           quantity: 1,
           unitPrice: product.price,
-          maxQuantity: product.maxQuantity,
+          maxQuantity: resolvedMaxQty,
         }}
         inStock={product.inStock}
         requiredOptions={optionNames}

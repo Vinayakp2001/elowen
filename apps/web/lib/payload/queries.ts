@@ -190,6 +190,7 @@ export async function getProductBySlug(slug: string) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ? (doc.variantImages as any[]).map((v: any) => ({
             optionValue: v.optionValue as string,
+            maxQuantity: typeof v.maxQuantity === "number" ? v.maxQuantity : undefined,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             images: ((v.images as any[]) ?? [])
               // eslint-disable-next-line @typescript-eslint/no-explicit-any

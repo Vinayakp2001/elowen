@@ -93,6 +93,13 @@ export const Products: CollectionConfig = {
           hasMany: true,
           required: true,
         },
+        {
+          name: "maxQuantity",
+          type: "number",
+          admin: {
+            description: "Max units a customer can add to cart for this variant. Leave blank to use the product-level limit or site default (10).",
+          },
+        },
       ],
     },
     {

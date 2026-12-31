@@ -13,6 +13,7 @@ interface GalleryImage {
 interface VariantImageSet {
   optionValue: string
   images: GalleryImage[]
+  maxQuantity?: number
 }
 
 interface ProductViewProps {
@@ -39,9 +40,10 @@ interface ProductViewProps {
 
 export function ProductView({ images, title, product }: ProductViewProps) {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
-  // The gallery image set currently shown — starts as the default product images
   const [activeImages, setActiveImages] = useState<GalleryImage[]>(images)
   const [activeImageIndex, setActiveImageIndex] = useState<number | undefined>(undefined)
+  // Tracks the maxQuantity of the currently selected variant (undefined = fall back to product level)
+  const [activeVariantMaxQty, setActiveVariantMaxQty] = useState<number | undefined>(undefined)
 
   const optionNames = (product.options ?? []).map((o) => o.name)
 
@@ -49,32 +51,28 @@ export function ProductView({ images, title, product }: ProductViewProps) {
     .map(([, v]) => v.toLowerCase().replace(/\s+/g, "-"))
     .join("-")
 
+  // Resolved max quantity: variant-level → product-level → site default (handled in cart store)
+  const resolvedMaxQty = activeVariantMaxQty ?? product.maxQuantity
+
   function handleOptionChange(name: string, value: string) {
-    const updated = { ...selectedOptions, [name]: value }
-    setSelectedOptions(updated)
+    setSelectedOptions((prev) => ({ ...prev, [name]: value }))
 
-    // Look up variant image set for the selected value
-    // We check every option group's selected value in priority order
-    // so whichever option has a variantImages entry wins
     const variantSets = product.variantImages ?? []
-
-    // Find a match for the value just selected
     const match = variantSets.find(
       (v) => v.optionValue.toLowerCase().trim() === value.toLowerCase().trim()
     )
 
     if (match && match.images.length > 0) {
-      // Swap the entire gallery to this variant's images and reset to first image
       setActiveImages(match.images)
       setActiveImageIndex(0)
+      setActiveVariantMaxQty(match.maxQuantity)
     } else {
-      // No variant images for this value — fall back to default gallery
       setActiveImages(images)
       setActiveImageIndex(0)
+      setActiveVariantMaxQty(undefined)
     }
   }
 
-  // The image shown in the sticky bar tracks the first image of the active set
   const heroImage = activeImages[0]?.url ?? ""
 
   return (
@@ -90,6 +88,7 @@ export function ProductView({ images, title, product }: ProductViewProps) {
             product={product}
             selectedOptions={selectedOptions}
             onOptionChange={handleOptionChange}
+            resolvedMaxQty={resolvedMaxQty}
           />
         </div>
       </div>
@@ -102,7 +101,7 @@ export function ProductView({ images, title, product }: ProductViewProps) {
           image: heroImage,
           quantity: 1,
           unitPrice: product.price,
-          maxQuantity: product.maxQuantity,
+          maxQuantity: resolvedMaxQty,
         }}
         inStock={product.inStock}
         productTitle={title}
